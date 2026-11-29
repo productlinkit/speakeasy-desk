@@ -28,6 +28,8 @@ export type Scenario = {
   turns: Turn[]
   /** Renald's last line, after the final turn */
   closing: string
+  /** what the report says when every turn was taken */
+  done: string
   /** written, not measured: the report says so */
   sounds: string[]
   next: string
@@ -48,6 +50,7 @@ export const scenarios: Scenario[] = [
       { renald: 'Jakarta! A big city. See you next time?', say: 'Yes. Goodbye, Renald!' },
     ],
     closing: 'Goodbye, Hana. Come back soon!',
+    done: 'You said hello and introduced yourself',
     sounds: ['"hello" — two beats, he-LLO', '"thank you" — the th is soft, not t'],
     next: 'Try the same hello without looking at the lines.',
   },
@@ -65,6 +68,7 @@ export const scenarios: Scenario[] = [
       { renald: 'You are welcome. Shall we start?', say: 'Yes, I am ready.' },
     ],
     closing: 'Great. Open your book at page one!',
+    done: 'You asked for a pencil and said thank you',
     sounds: ['"pencil" — PEN-sil, not pen-SIL', '"please" — a long ee'],
     next: 'Ask for something else in the room: a book, a chair.',
   },
@@ -83,6 +87,7 @@ export const scenarios: Scenario[] = [
       { renald: 'Thank you! Would you like it to take away?', say: 'Yes, to take away, please.' },
     ],
     closing: 'Here you go. Enjoy your coffee!',
+    done: 'You ordered the coffee and asked the price',
     sounds: ['"coffee" — CO-ffee, the first beat is louder', '"how much" — say the h in how'],
     next: 'Order the same coffee without the suggested lines.',
   },
@@ -100,6 +105,7 @@ export const scenarios: Scenario[] = [
       { renald: 'Yes, the number six stops right there.', say: 'Thank you for your help.' },
     ],
     closing: 'No problem at all. Have a good trip!',
+    done: 'You asked the way to the station',
     sounds: ['"excuse me" — ex-KYOOZ me', '"station" — the ti sounds like sh'],
     next: 'Ask the way to somewhere else: the market, the school.',
   },
@@ -118,6 +124,7 @@ export const scenarios: Scenario[] = [
       { renald: 'One tablet after meals, and drink more water.', say: 'Should I make another appointment?' },
     ],
     closing: 'Only if it is still there on Friday. Take care of yourself.',
+    done: 'You explained what hurts and what you need',
     sounds: ['"headache" — HED-ake, the ea is short', '"medicine" — three beats, MED-i-sin'],
     next: 'Run the same visit, but describe a cough instead.',
   },
@@ -136,6 +143,7 @@ export const scenarios: Scenario[] = [
       { renald: 'That works for us. Any questions for me?', say: 'What does the first week look like?' },
     ],
     closing: 'A lot of listening, and lunch with the team. We will be in touch!',
+    done: 'You introduced yourself and said why you want the job',
     sounds: ['"experience" — ex-PEER-ience', '"interested" — three beats, IN-trest-ed'],
     next: 'Answer the same questions about a job you actually want.',
   },

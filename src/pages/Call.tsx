@@ -448,6 +448,115 @@ function FreeTalk({ onBack, onNavigate }: { onBack: () => void; onNavigate: Nav 
   )
 }
 
+/* -------------------------------------------------------------- report ---- */
+
+/** "130" seconds in the words a child reads, not 2:10 */
+function spell(secs: number) {
+  const m = Math.floor(secs / 60)
+  const s = secs % 60
+  const mins = m === 1 ? '1 minute' : `${m} minutes`
+  const secsWord = s === 1 ? '1 second' : `${s} seconds`
+  if (m === 0) return secsWord
+  return s === 0 ? mins : `${mins} ${secsWord}`
+}
+
+/**
+ * What the call added up to.
+ *
+ * Everything here is either counted (turns, seconds, the lines that were
+ * tapped) or written into the scene (the sounds, the next step). Nothing was
+ * heard, so nothing claims to have been.
+ */
+function Report({
+  scene,
+  topic,
+  turns,
+  secs,
+  said,
+  onNavigate,
+}: {
+  scene: Scenario | null
+  topic: string
+  turns: number
+  secs: number
+  said: number[]
+  onNavigate: Nav
+}) {
+  const done = scene ? turns >= scene.turns.length : false
+  const usedWords = scene
+    ? scene.words.filter((word) =>
+        said.some((i) => scene.turns[i]?.say.toLowerCase().includes(word.toLowerCase())),
+      )
+    : []
+
+  return (
+    <div className="creport">
+      <p className="creport__fox" aria-hidden>
+        🦊
+      </p>
+      <h1 className="creport__head">{done ? callCopy.reportDone : callCopy.reportShort}</h1>
+
+      <p className="creport__task">
+        {scene
+          ? done
+            ? `✓ ${scene.done}`
+            : `You stopped after ${turns} of ${scene.turns.length} turns.`
+          : `You talked about ${topic}.`}
+      </p>
+      <p className="creport__meta">
+        {spell(secs)} · {turns === 1 ? '1 turn' : `${turns} turns`}
+      </p>
+
+      {scene && (
+        <section className="creport__words">
+          <h2>{callCopy.wordsUsed}</h2>
+          <ul>
+            {scene.words.map((word) => {
+              const used = usedWords.includes(word)
+              return (
+                <li key={word} className={`creport__word${used ? ' is-used' : ''}`}>
+                  {word} {used ? '✓' : <em>— {callCopy.notUsed}</em>}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      {scene && (
+        <section className="creport__sounds">
+          <h2>{callCopy.soundsHead}</h2>
+          <ul>
+            {scene.sounds.map((sound) => (
+              <li key={sound} className="creport__sound">
+                {sound}
+              </li>
+            ))}
+          </ul>
+          <p className="creport__note">{callCopy.soundsNote}</p>
+        </section>
+      )}
+
+      <p className="creport__next">
+        <strong>{callCopy.nextHead}:</strong> {scene ? scene.next : freeTalk.next}
+      </p>
+
+      <div className="creport__acts">
+        <button
+          type="button"
+          className="btn creport__again"
+          onClick={() => onNavigate('/ai-tutor/call')}
+        >
+          {callCopy.again}
+        </button>
+        <button type="button" className="creport__tutor" onClick={() => onNavigate('/ai-tutor')}>
+          {callCopy.toTutor}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 /* ---------------------------------------------------------------- page ---- */
 
 export function Call({
@@ -467,9 +576,35 @@ export function Call({
 
   if (step === 'brief') return <Briefing onNavigate={onNavigate} />
 
-  // a call with neither a scene nor a topic behind it is not a call. The
-  // report arrives in a later task.
+  // a call with neither a scene nor a topic behind it is not a call
   if (!scene && !free) return <Missing onNavigate={onNavigate} />
+
+  if (step === 'report') {
+    const turns = Number(params.get('turns'))
+    const secs = Number(params.get('secs'))
+    // a report is a record of a call that happened; without those numbers
+    // there was no call to report, whatever the URL says
+    if (!Number.isFinite(turns) || !Number.isFinite(secs) || !params.has('turns')) {
+      return <Missing onNavigate={onNavigate} />
+    }
+    // "said=" with nothing after it is no taps at all; Number('') is 0, which
+    // would tick the first line of a call the learner never spoke in
+    const said = (params.get('said') ?? '')
+      .split(',')
+      .filter((part) => part.trim() !== '')
+      .map((n) => Number(n))
+      .filter((n) => Number.isInteger(n) && n >= 0)
+    return (
+      <Report
+        scene={scene ?? null}
+        topic={topic}
+        turns={Math.max(0, Math.trunc(turns))}
+        secs={Math.max(0, Math.trunc(secs))}
+        said={said}
+        onNavigate={onNavigate}
+      />
+    )
+  }
 
   return (
     <Live

@@ -597,3 +597,127 @@
     font-size: 15px;
   }
 }
+
+/* ---------- Report ---------- */
+
+.creport {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 30px 20px 44px;
+  text-align: center;
+}
+.creport__fox {
+  font-size: 46px;
+  line-height: 1;
+}
+.creport__head {
+  margin-top: 8px;
+  color: #202b33;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 700;
+}
+.creport__task {
+  margin: 12px auto 0;
+  max-width: 34ch;
+  color: #202b33;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.creport__meta {
+  margin-top: 6px;
+  color: #6c7278;
+  font-size: 15px;
+}
+
+.creport__words,
+.creport__sounds {
+  margin-top: 22px;
+  padding: 20px 22px;
+  border: 2px solid #e4eaf0;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 5px 0 #e7edf3;
+  text-align: left;
+}
+.creport__words h2,
+.creport__sounds h2 {
+  color: #6c7278;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.creport__words ul,
+.creport__sounds ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+.creport__word {
+  color: #6c7278;
+  font-size: 16px;
+}
+.creport__word.is-used {
+  color: #202b33;
+  font-weight: 600;
+}
+.creport__word em {
+  font-size: 14px;
+  font-style: normal;
+}
+.creport__sound {
+  color: #202b33;
+  font-size: 15px;
+}
+.creport__sound::before {
+  content: '• ';
+  color: var(--blue);
+}
+/* the one line that stops the report claiming to have heard anything */
+.creport__note {
+  margin-top: 12px;
+  color: #6c7278;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.creport__next {
+  margin-top: 20px;
+  color: #202b33;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.creport__next strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.creport__acts {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 26px;
+}
+.creport__again {
+  min-width: 190px;
+}
+.creport__tutor {
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .creport__acts {
+    flex-direction: column;
+  }
+  .creport__again {
+    width: 100%;
+  }
+}
