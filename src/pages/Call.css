@@ -721,3 +721,19 @@
     width: 100%;
   }
 }
+
+/* the dots are decoration; the ring is already said in words */
+@media (prefers-reduced-motion: reduce) {
+  .call__dots i {
+    animation: none;
+    opacity: 0.6;
+  }
+  .call__avatar.is-ringing {
+    animation: none;
+  }
+  .cbrief__option,
+  .clive__chip,
+  .cfree__dice {
+    transition: none;
+  }
+}

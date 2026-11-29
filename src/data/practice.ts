@@ -12,7 +12,7 @@ export type Tone = 'blue' | 'purple' | 'violet' | 'navy'
 /** the highlight: talking to Renald out loud */
 export const hero = {
   title: `Talk to ${renald.name}, out loud`,
-  lead: 'Speak a sentence and he corrects you while you are still saying it.',
+  lead: 'Pick a scene, talk it through, and see what to practise next.',
   cta: 'Start a call',
   /** the banner's backdrop: the fox taking a call on the road */
   scene: '/assets/lottie/speakeasy-fox-travel-call.json',
