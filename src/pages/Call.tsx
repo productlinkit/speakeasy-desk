@@ -161,7 +161,7 @@ function Live({
         )}
 
         <div className="call__meta">
-          <p className="call__name">{renald.name}</p>
+          {state !== 'live' && <p className="call__name">{renald.name}</p>}
           {state === 'calling' && (
             <p className="call__line">
               Calling<span className="call__dots" aria-hidden><i /><i /><i /></span>
