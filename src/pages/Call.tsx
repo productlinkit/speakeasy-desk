@@ -6,6 +6,8 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   type Band,
+  type Scenario,
+  type Turn,
   bandLabel,
   callCopy,
   currentBand,
@@ -30,13 +32,39 @@ const clips: Record<Mood, string> = {
   talking: '/assets/tutor/talking.mp4',
 }
 
-function Live({ onBack }: { onBack: () => void }) {
+function Live({
+  scene,
+  topic,
+  onBack,
+  onDone,
+}: {
+  /** the scene being practised, or null when this is free talk */
+  scene: Scenario | null
+  topic: string
+  onBack: () => void
+  onDone: (turns: number, secs: number, said: number[]) => void
+}) {
   const [state, setState] = useState<CallState>('calling')
   const [mood, setMood] = useState<Mood>('idle')
   const [mic, setMic] = useState(false)
   const [seconds, setSeconds] = useState(0)
+  /** how many turns have been taken; it indexes the scene's lines */
+  const [turn, setTurn] = useState(0)
+  /** the turns whose offered line was tapped, which is all the report knows */
+  const [said, setSaid] = useState<number[]>([])
   const connect = useRef<number | undefined>(undefined)
   const reply = useRef<number | undefined>(undefined)
+
+  // free talk has no script: Renald works through the lines he keeps for the
+  // topic and starts them again rather than running out
+  const lines = freeLines(topic)
+  const over = scene ? turn >= scene.turns.length : false
+  const current = scene ? scene.turns[Math.min(turn, scene.turns.length - 1)] : null
+  const spoken = scene
+    ? over
+      ? scene.closing
+      : (current as Turn).renald
+    : lines[turn % lines.length]
 
   const ring = () => {
     setState('calling')
@@ -62,18 +90,24 @@ function Live({ onBack }: { onBack: () => void }) {
     return () => window.clearInterval(id)
   }, [state])
 
-  // the mic drives what Renald does: listening while you speak, then a reply
+  // the mic drives what Renald does: listening while you speak, then a reply.
+  // Letting go is also what moves the scene on — there is nothing listening,
+  // so the learner's own "I am done" is the only honest signal there is.
   const toggleMic = () => {
     window.clearTimeout(reply.current)
     if (mic) {
       setMic(false)
       setMood('talking')
+      if (!scene || !over) setTurn((t) => t + 1)
       reply.current = window.setTimeout(() => setMood('idle'), 6000)
     } else {
       setMic(true)
       setMood('listening')
     }
   }
+
+  /** tapping the offered line means "this is what I am going to say" */
+  const tap = () => setSaid((list) => (list.includes(turn) ? list : [...list, turn]))
 
   return (
     <div className={`call call--${state}`}>
@@ -93,7 +127,39 @@ function Live({ onBack }: { onBack: () => void }) {
         <img src={renald.avatar} alt="" className={`call__avatar${state === 'calling' ? ' is-ringing' : ''}`} />
       )}
 
+      {state === 'live' && (
+        <div className="clive__strip">
+          <span className="clive__task">
+            <span aria-hidden>{scene ? scene.icon : '💬'}</span> {scene ? scene.title : topic}
+          </span>
+          {scene && (
+            <span className="clive__count">
+              {callCopy.turn(Math.min(turn + 1, scene.turns.length), scene.turns.length)}
+            </span>
+          )}
+        </div>
+      )}
+
       <div className="call__hud">
+        {state === 'live' && (
+          <div className="clive__talk">
+            <p className="clive__line">{spoken}</p>
+            {scene && !over && current && (
+              <>
+                <p className="clive__sayHead">{callCopy.say}</p>
+                <button
+                  type="button"
+                  className={`clive__chip${said.includes(turn) ? ' is-said' : ''}`}
+                  aria-pressed={said.includes(turn)}
+                  onClick={tap}
+                >
+                  {current.say}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+
         <div className="call__meta">
           <p className="call__name">{renald.name}</p>
           {state === 'calling' && (
@@ -133,10 +199,20 @@ function Live({ onBack }: { onBack: () => void }) {
           )}
 
           <span className="call__slot">
-            <button type="button" className="call__btn call__btn--end" onClick={onBack} aria-label="Hang up">
+            <button
+              type="button"
+              className="call__btn call__btn--end"
+              onClick={() => (state === 'live' ? onDone(turn, seconds, said) : onBack())}
+              aria-label={state === 'live' ? (over ? callCopy.endScene : 'Hang up') : 'Hang up'}
+            >
               <PhoneIcon down />
             </button>
-            {state !== 'calling' && <em>End</em>}
+            {state === 'live' && (
+              <em className="clive__end">
+                {scene ? (over ? callCopy.endScene : 'End') : callCopy.endFree}
+              </em>
+            )}
+            {state === 'failed' && <em>End</em>}
           </span>
         </div>
       </div>
@@ -374,8 +450,51 @@ function FreeTalk({ onBack, onNavigate }: { onBack: () => void; onNavigate: Nav 
 
 /* ---------------------------------------------------------------- page ---- */
 
-export function Call({ step, onNavigate }: { step: CallStep; search: string; onNavigate: Nav }) {
-  // the report arrives in a later task
+export function Call({
+  step,
+  search,
+  onNavigate,
+}: {
+  step: CallStep
+  search: string
+  onNavigate: Nav
+}) {
+  const params = new URLSearchParams(search)
+  const id = params.get('s') ?? ''
+  const topic = (params.get('t') ?? '').trim()
+  const free = id === 'free' && topic.length > 0
+  const scene = scenarioById(id)
+
   if (step === 'brief') return <Briefing onNavigate={onNavigate} />
-  return <Live onBack={() => onNavigate('/ai-tutor')} />
+
+  // a call with neither a scene nor a topic behind it is not a call. The
+  // report arrives in a later task.
+  if (!scene && !free) return <Missing onNavigate={onNavigate} />
+
+  return (
+    <Live
+      scene={scene ?? null}
+      topic={topic}
+      onBack={() => onNavigate('/ai-tutor/call')}
+      onDone={(turns, secs, said) =>
+        onNavigate(
+          `/ai-tutor/call/report?s=${scene ? scene.id : 'free'}&turns=${turns}&secs=${secs}` +
+            `&said=${said.join(',')}${free ? `&t=${encodeURIComponent(topic)}` : ''}`,
+        )
+      }
+    />
+  )
+}
+
+/** the lines Renald keeps for a topic, or the ones he falls back on */
+function freeLines(topic: string): string[] {
+  return freeTalk.replies.find((r) => r.match.test(topic))?.lines ?? freeTalk.fallback
+}
+
+/** a typed or stale URL with no scene behind it just goes back to the start */
+function Missing({ onNavigate }: { onNavigate: Nav }) {
+  useEffect(() => {
+    onNavigate('/ai-tutor/call')
+  }, [onNavigate])
+  return null
 }

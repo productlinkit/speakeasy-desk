@@ -499,3 +499,101 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* ---------- The scene inside the call ---------- */
+
+.clive__strip {
+  display: flex;
+  position: absolute;
+  z-index: 2;
+  top: 18px;
+  left: 18px;
+  right: 18px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: rgb(12 49 114 / 0.72);
+  color: var(--white);
+}
+.clive__task {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.clive__count {
+  flex: none;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.clive__talk {
+  margin-bottom: 18px;
+  text-align: center;
+}
+.clive__line {
+  margin: 0 auto;
+  max-width: 34ch;
+  color: var(--white);
+  font-size: 18px;
+  line-height: 1.45;
+  text-shadow: 0 1px 10px rgb(12 49 114 / 0.5);
+}
+.clive__sayHead {
+  margin-top: 16px;
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+.clive__chip {
+  margin-top: 8px;
+  max-width: 100%;
+  padding: 12px 20px;
+  border: 2px solid rgb(255 255 255 / 0.5);
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.14);
+  color: var(--white);
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.clive__chip:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+/* tapped: "this is the line I am going to say" — the one thing the report knows */
+.clive__chip.is-said {
+  border-color: var(--white);
+  background: var(--white);
+  color: var(--navy);
+}
+.clive__end {
+  font-style: normal;
+}
+
+@media (max-width: 767px) {
+  .clive__strip {
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    padding: 9px 14px;
+  }
+  .clive__task {
+    font-size: 14px;
+  }
+  .clive__line {
+    font-size: 16px;
+  }
+  .clive__chip {
+    font-size: 15px;
+  }
+}
