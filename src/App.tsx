@@ -7,6 +7,7 @@ import { type NavKey } from './data/home'
 import { panelOf } from './data/profile'
 import { Home } from './pages/Home'
 import { AiTutor, type TutorStep } from './pages/AiTutor'
+import { Call, type CallStep } from './pages/Call'
 import { Auth } from './pages/Auth'
 import { Community, type CommunityStep } from './pages/Community'
 import { DailyChallenge, type DailyStep } from './pages/DailyChallenge'
@@ -107,13 +108,20 @@ export default function App() {
       ? 'new'
       : 'feed'
     : null
-  const tutorStep: TutorStep | null = path.startsWith('/ai-tutor')
-    ? path.endsWith('/chat')
-      ? 'chat'
-      : path.endsWith('/call')
-        ? 'call'
+  const tutorStep: TutorStep | null =
+    !path.startsWith('/ai-tutor') || path.startsWith('/ai-tutor/call')
+      ? null
+      : path.endsWith('/chat')
+        ? 'chat'
         : 'hub'
-    : null
+  // the call is three screens of its own: the briefing, the call, the report
+  const callStep: CallStep | null = !path.startsWith('/ai-tutor/call')
+    ? null
+    : path.endsWith('/live')
+      ? 'live'
+      : path.endsWith('/report')
+        ? 'report'
+        : 'brief'
   const songStep: SongStep | null = path.startsWith('/song-learning')
     ? path.endsWith('/quiz')
       ? 'quiz'
@@ -163,10 +171,11 @@ export default function App() {
     videoStep !== null ||
     movieStep !== null ||
     songStep !== null ||
-    tutorStep !== null
+    tutorStep !== null ||
+    callStep !== null
 
   // chat and the call bring their own surface, so the white sheet gets out of the way
-  const isBare = tutorStep === 'chat' || tutorStep === 'call'
+  const isBare = tutorStep === 'chat' || callStep !== null
   // these are full-screen sub-pages in the app: no tab bar over them
   const noTabs =
     communityStep === 'new' ||
@@ -214,6 +223,8 @@ export default function App() {
           <Community step={communityStep} onNavigate={navigate} />
         ) : movieStep ? (
           <MovieLearning step={movieStep} onNavigate={navigate} />
+        ) : callStep ? (
+          <Call step={callStep} search={search} onNavigate={navigate} />
         ) : tutorStep ? (
           <AiTutor step={tutorStep} onNavigate={navigate} />
         ) : songStep ? (
