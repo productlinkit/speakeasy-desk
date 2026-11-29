@@ -4,6 +4,15 @@
 // microphone: the browser is never asked for permission and nothing is
 // recorded. Renald's lines come from `data/call.ts`.
 import { useEffect, useRef, useState } from 'react'
+import {
+  type Band,
+  bandLabel,
+  callCopy,
+  currentBand,
+  scenarioById,
+  scenarios,
+} from '../data/call'
+import { level, ongoingCourses } from '../data/learning'
 import { renald } from '../data/tutor'
 import './Call.css'
 
@@ -163,10 +172,133 @@ function MicIcon({ off }: { off: boolean }) {
   )
 }
 
+/* ------------------------------------------------------------ briefing ---- */
+
+function BackArrow() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M20 12H4m0 0 6.5-6.5M4 12l6.5 6.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** the levels, with the one the account is on in front */
+const bandOrder = (band: Band): Band[] => [
+  band,
+  ...(['beginner', 'intermediate', 'advanced'] as Band[]).filter((b) => b !== band),
+]
+
+/**
+ * What you are about to do, before the line is open.
+ *
+ * The scene offered on arrival is the first of the account's own level, the
+ * same one every time, so "Practise again" has somewhere to return to. The
+ * other five are a click away: scope lock decides what is *offered*, and this
+ * is a preview — hiding four of the six would hide most of what there is to
+ * judge.
+ */
+function Briefing({ onNavigate }: { onNavigate: Nav }) {
+  const band = currentBand()
+  const mine = scenarios.filter((s) => s.band === band)
+  const [pickedId, setPickedId] = useState(mine[0].id)
+  const [listOpen, setListOpen] = useState(false)
+  const scene = scenarioById(pickedId) ?? mine[0]
+  const course = ongoingCourses.find((c) => c.progress > 0) ?? ongoingCourses[0]
+
+  return (
+    <div className="cbrief">
+      <header className="cbrief__bar">
+        <button
+          type="button"
+          className="cbrief__back"
+          onClick={() => onNavigate('/ai-tutor')}
+          aria-label={callCopy.back}
+        >
+          <BackArrow />
+        </button>
+        <h1>{callCopy.briefTitle}</h1>
+      </header>
+
+      <section className="cbrief__card">
+        <p className="cbrief__icon" aria-hidden>
+          {scene.icon}
+        </p>
+        <h2 className="cbrief__title">{scene.title}</h2>
+        <p className="cbrief__task">{scene.task}</p>
+        <p className="cbrief__where">
+          {level.name} · while you are on “{course.title}”
+        </p>
+
+        <p className="cbrief__wordsHead">{callCopy.wordsHead}</p>
+        <ul className="cbrief__words">
+          {scene.words.map((word) => (
+            <li key={word} className="cbrief__word">
+              {word}
+            </li>
+          ))}
+        </ul>
+
+        <div className="cbrief__acts">
+          <button
+            type="button"
+            className="btn cbrief__start"
+            onClick={() => onNavigate(`/ai-tutor/call/live?s=${scene.id}`)}
+          >
+            {callCopy.start}
+          </button>
+          <button
+            type="button"
+            className="cbrief__more"
+            aria-expanded={listOpen}
+            onClick={() => setListOpen((open) => !open)}
+          >
+            {callCopy.more}
+          </button>
+        </div>
+
+        {listOpen && (
+          <div className="cbrief__list">
+            {bandOrder(band).map((b) => (
+              <div key={b} className="cbrief__group">
+                <p className="cbrief__groupHead">{bandLabel[b]}</p>
+                <ul>
+                  {scenarios
+                    .filter((s) => s.band === b)
+                    .map((s) => (
+                      <li key={s.id}>
+                        <button
+                          type="button"
+                          className={`cbrief__option${s.id === scene.id ? ' is-on' : ''}`}
+                          onClick={() => {
+                            setPickedId(s.id)
+                            setListOpen(false)
+                          }}
+                        >
+                          <span aria-hidden>{s.icon}</span>
+                          {s.title}
+                        </button>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  )
+}
+
 /* ---------------------------------------------------------------- page ---- */
 
 export function Call({ step, onNavigate }: { step: CallStep; search: string; onNavigate: Nav }) {
-  // the briefing and the report arrive in the tasks after this one
-  void step
+  // the report arrives in a later task
+  if (step === 'brief') return <Briefing onNavigate={onNavigate} />
   return <Live onBack={() => onNavigate('/ai-tutor')} />
 }
