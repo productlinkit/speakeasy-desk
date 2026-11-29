@@ -21,7 +21,7 @@ import './Call.css'
 
 export type CallStep = 'brief' | 'live' | 'report'
 
-type Nav = (to: string) => void
+type Nav = (to: string, options?: { replace?: boolean }) => void
 
 type CallState = 'calling' | 'live' | 'failed'
 type Mood = 'idle' | 'listening' | 'talking'
@@ -66,9 +66,19 @@ function Live({
       : (current as Turn).renald
     : lines[turn % lines.length]
 
-  const ring = () => {
+  /**
+   * `fresh` is the first ring of a call. Picking a dropped call back up is
+   * not: the turns already taken stay, so the seconds already spent have to
+   * stay with them — a report of two turns in zero seconds is not a
+   * measurement of anything.
+   */
+  const ring = (fresh = false) => {
     setState('calling')
-    setSeconds(0)
+    if (fresh) {
+      setSeconds(0)
+      setTurn(0)
+      setSaid([])
+    }
     setMic(false)
     setMood('idle')
     window.clearTimeout(connect.current)
@@ -76,7 +86,7 @@ function Live({
   }
 
   useEffect(() => {
-    ring()
+    ring(true)
     return () => {
       window.clearTimeout(connect.current)
       window.clearTimeout(reply.current)
@@ -176,7 +186,12 @@ function Live({
         <div className="call__controls">
           {state === 'failed' && (
             <span className="call__slot">
-              <button type="button" className="call__btn call__btn--accept" onClick={ring} aria-label="Call again">
+              <button
+                type="button"
+                className="call__btn call__btn--accept"
+                onClick={() => ring()}
+                aria-label="Call again"
+              >
                 <PhoneIcon />
               </button>
               <em>Call again</em>
@@ -413,6 +428,7 @@ function FreeTalk({ onBack, onNavigate }: { onBack: () => void; onNavigate: Nav 
           id="call-topic"
           className="cfree__input"
           value={topic}
+          maxLength={80}
           placeholder={freeTalk.placeholder}
           onChange={(e) => setTopic(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && start()}
@@ -580,11 +596,15 @@ export function Call({
   if (!scene && !free) return <Missing onNavigate={onNavigate} />
 
   if (step === 'report') {
-    const turns = Number(params.get('turns'))
-    const secs = Number(params.get('secs'))
-    // a report is a record of a call that happened; without those numbers
-    // there was no call to report, whatever the URL says
-    if (!Number.isFinite(turns) || !Number.isFinite(secs) || !params.has('turns')) {
+    // a report is a record of a call that happened; without both numbers
+    // there was no call to report, whatever the URL says. Number('') and
+    // Number(null) are both 0, so an empty or missing one has to be caught
+    // before it is read as a call that lasted no time
+    const raw = (key: string) => (params.get(key) ?? '').trim()
+    if (raw('turns') === '' || raw('secs') === '') return <Missing onNavigate={onNavigate} />
+    const turns = Number(raw('turns'))
+    const secs = Number(raw('secs'))
+    if (!Number.isFinite(turns) || !Number.isFinite(secs)) {
       return <Missing onNavigate={onNavigate} />
     }
     // "said=" with nothing after it is no taps at all; Number('') is 0, which
@@ -629,7 +649,7 @@ function freeLines(topic: string): string[] {
 /** a typed or stale URL with no scene behind it just goes back to the start */
 function Missing({ onNavigate }: { onNavigate: Nav }) {
   useEffect(() => {
-    onNavigate('/ai-tutor/call')
+    onNavigate('/ai-tutor/call', { replace: true })
   }, [onNavigate])
   return null
 }

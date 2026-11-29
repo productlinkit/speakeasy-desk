@@ -627,6 +627,9 @@
 .creport__task {
   margin: 12px auto 0;
   max-width: 34ch;
+  /* a topic the learner typed can be one long word; it wraps rather than
+     pushing the page sideways */
+  overflow-wrap: anywhere;
   color: #202b33;
   font-size: 17px;
   line-height: 1.5;
