@@ -389,3 +389,113 @@
     width: 100%;
   }
 }
+
+/* ---------- Free talk ---------- */
+
+.cbrief__or {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 2px solid #eef2f6;
+  color: #6c7278;
+  font-size: 15px;
+}
+.cbrief__free {
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cfree {
+  padding: 26px 26px 28px;
+  border: 2px solid #e4eaf0;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: 0 5px 0 #e7edf3;
+  text-align: center;
+}
+.cfree__label {
+  display: block;
+  margin-top: 14px;
+  color: #6c7278;
+  font-size: 15px;
+}
+.cfree__row {
+  display: flex;
+  gap: 10px;
+  max-width: 380px;
+  margin: 12px auto 0;
+}
+.cfree__input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 18px;
+  border: 2px solid #e4eaf0;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: #202b33;
+  font-family: inherit;
+  font-size: 15px;
+}
+.cfree__input:focus-visible {
+  border-color: var(--blue);
+  outline: none;
+}
+.cfree__dice {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 2px solid #e4eaf0;
+  border-radius: 50%;
+  background: var(--white);
+  font-size: 20px;
+  line-height: 1;
+}
+.cfree__dice:hover {
+  border-color: var(--blue-soft);
+}
+.cfree__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+.cfree__suggestion {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--blue-tint);
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+}
+.cfree__suggestion:hover {
+  background: #ddeffb;
+}
+.cfree__start {
+  min-width: 190px;
+  margin-top: 22px;
+}
+.cfree__start:disabled {
+  background: #c9d3dc;
+  box-shadow: 0 var(--lift-btn) 0 #b4c0cb;
+  cursor: not-allowed;
+}
+.cfree__hint {
+  margin-top: 10px;
+  color: #6c7278;
+  font-size: 13px;
+}
+.cfree__back {
+  display: block;
+  margin: 18px auto 0;
+  color: var(--navy);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

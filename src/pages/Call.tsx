@@ -9,6 +9,7 @@ import {
   bandLabel,
   callCopy,
   currentBand,
+  freeTalk,
   scenarioById,
   scenarios,
 } from '../data/call'
@@ -208,6 +209,7 @@ function Briefing({ onNavigate }: { onNavigate: Nav }) {
   const mine = scenarios.filter((s) => s.band === band)
   const [pickedId, setPickedId] = useState(mine[0].id)
   const [listOpen, setListOpen] = useState(false)
+  const [free, setFree] = useState(false)
   const scene = scenarioById(pickedId) ?? mine[0]
   const course = ongoingCourses.find((c) => c.progress > 0) ?? ongoingCourses[0]
 
@@ -225,6 +227,9 @@ function Briefing({ onNavigate }: { onNavigate: Nav }) {
         <h1>{callCopy.briefTitle}</h1>
       </header>
 
+      {free ? (
+        <FreeTalk onBack={() => setFree(false)} onNavigate={onNavigate} />
+      ) : (
       <section className="cbrief__card">
         <p className="cbrief__icon" aria-hidden>
           {scene.icon}
@@ -290,8 +295,80 @@ function Briefing({ onNavigate }: { onNavigate: Nav }) {
             ))}
           </div>
         )}
+
+        <p className="cbrief__or">
+          {callCopy.freeWay}{' '}
+          <button type="button" className="cbrief__free" onClick={() => setFree(true)}>
+            {callCopy.freeLink}
+          </button>
+        </p>
       </section>
+      )}
     </div>
+  )
+}
+
+/**
+ * The second way in: no scene, no script, just something to talk about.
+ *
+ * A topic is required — an empty call has nothing for Renald to answer, and
+ * "say anything" is the hardest prompt there is for a child.
+ */
+function FreeTalk({ onBack, onNavigate }: { onBack: () => void; onNavigate: Nav }) {
+  const [topic, setTopic] = useState('')
+  const ready = topic.trim().length > 0
+
+  const start = () => {
+    if (!ready) return
+    onNavigate(`/ai-tutor/call/live?s=free&t=${encodeURIComponent(topic.trim())}`)
+  }
+
+  return (
+    <section className="cfree">
+      <p className="cbrief__icon" aria-hidden>
+        💬
+      </p>
+      <h2 className="cbrief__title">{callCopy.freeLink}</h2>
+      <label className="cfree__label" htmlFor="call-topic">
+        {freeTalk.label}
+      </label>
+      <div className="cfree__row">
+        <input
+          id="call-topic"
+          className="cfree__input"
+          value={topic}
+          placeholder={freeTalk.placeholder}
+          onChange={(e) => setTopic(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && start()}
+        />
+        <button
+          type="button"
+          className="cfree__dice"
+          aria-label="Pick a topic for me"
+          onClick={() =>
+            setTopic(freeTalk.suggestions[Math.floor(Math.random() * freeTalk.suggestions.length)])
+          }
+        >
+          🎲
+        </button>
+      </div>
+      <ul className="cfree__suggestions">
+        {freeTalk.suggestions.map((s) => (
+          <li key={s}>
+            <button type="button" className="cfree__suggestion" onClick={() => setTopic(s)}>
+              {s}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="btn cfree__start" disabled={!ready} onClick={start}>
+        {callCopy.freeStart}
+      </button>
+      {!ready && <p className="cfree__hint">{callCopy.freeHint}</p>}
+      <button type="button" className="cfree__back" onClick={onBack}>
+        {callCopy.freeBack}
+      </button>
+    </section>
   )
 }
 

@@ -247,6 +247,7 @@ export const callCopy = {
   freeLink: 'Free talk',
   freeStart: 'Start the call',
   freeHint: 'Pick something to talk about',
+  freeBack: 'Back to the scenes',
   back: 'Back',
   turn: (n: number, of: number) => `turn ${n} of ${of}`,
   say: 'Try saying',
