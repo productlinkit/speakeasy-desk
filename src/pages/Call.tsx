@@ -295,10 +295,12 @@ const bandOrder = (band: Band): Band[] => [
  * is a preview — hiding four of the six would hide most of what there is to
  * judge.
  */
-function Briefing({ onNavigate }: { onNavigate: Nav }) {
+function Briefing({ asked, onNavigate }: { asked: string | null; onNavigate: Nav }) {
   const band = currentBand()
   const mine = scenarios.filter((s) => s.band === band)
-  const [pickedId, setPickedId] = useState(mine[0].id)
+  // the map opens a unit's review straight onto its own scene; everything
+  // else arrives at the first scene of the account's level
+  const [pickedId, setPickedId] = useState((asked && scenarioById(asked)?.id) ?? mine[0].id)
   const [listOpen, setListOpen] = useState(false)
   const [free, setFree] = useState(false)
   const scene = scenarioById(pickedId) ?? mine[0]
@@ -328,7 +330,7 @@ function Briefing({ onNavigate }: { onNavigate: Nav }) {
         <h2 className="cbrief__title">{scene.title}</h2>
         <p className="cbrief__task">{scene.task}</p>
         <p className="cbrief__where">
-          {level.name} · while you are on “{course.title}”
+          {scene.unit ? `Review of “${scene.unit}”` : `${level.name} · while you are on “${course.title}”`}
         </p>
 
         <p className="cbrief__wordsHead">{callCopy.wordsHead}</p>
@@ -590,7 +592,7 @@ export function Call({
   const free = id === 'free' && topic.length > 0
   const scene = scenarioById(id)
 
-  if (step === 'brief') return <Briefing onNavigate={onNavigate} />
+  if (step === 'brief') return <Briefing asked={params.get('s')} onNavigate={onNavigate} />
 
   // a call with neither a scene nor a topic behind it is not a call
   if (!scene && !free) return <Missing onNavigate={onNavigate} />

@@ -18,6 +18,7 @@ import { LearningPath } from './pages/LearningPath'
 import { Practice } from './pages/Practice'
 import { LearningGoals, ProfileHome, SignedOut } from './pages/Profile'
 import { Settings } from './pages/Settings'
+import { Tutorial } from './pages/Tutorial'
 import { MovieLearning, type MovieStep } from './pages/MovieLearning'
 import { Onboard, type OnboardStep } from './pages/Onboard'
 import { Onboarding } from './pages/Onboarding'
@@ -155,6 +156,8 @@ export default function App() {
         ? 'settings'
         : 'home'
   const isQuiz = path.startsWith('/lesson-quiz')
+  // the first stop of every unit, opened from the map
+  const isTutorial = path.startsWith('/tutorial')
   const findLevelStep: FindLevelStep | null = path.startsWith('/find-level')
     ? path.endsWith('/quiz')
       ? 'quiz'
@@ -166,6 +169,7 @@ export default function App() {
   const isLearning =
     path.startsWith('/learning') ||
     isQuiz ||
+    isTutorial ||
     findLevelStep !== null ||
     dailyStep !== null ||
     videoStep !== null ||
@@ -235,6 +239,8 @@ export default function App() {
           <DailyChallenge step={dailyStep} onNavigate={navigate} />
         ) : findLevelStep ? (
           <FindLevel step={findLevelStep} onNavigate={navigate} />
+        ) : isTutorial ? (
+          <Tutorial search={search} onNavigate={navigate} />
         ) : isQuiz ? (
           <Quiz onExit={() => navigate('/learning')} />
         ) : isLearning ? (

@@ -4,6 +4,7 @@ import { user } from '../data/home'
 import {
   activeNode,
   activeUnit,
+  destinationOf,
   section,
   units,
   type NodeKind,
@@ -55,46 +56,8 @@ function StarIcon() {
   )
 }
 
-function DumbbellIcon() {
-  return (
-    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M5 9v6M8 7.5v9M16 7.5v9M19 9v6M8 12h8"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
 
-function ChestIcon() {
-  return (
-    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M3.5 10.5a5.5 5.5 0 0 1 5.5-5.5h6a5.5 5.5 0 0 1 5.5 5.5v8a.5.5 0 0 1-.5.5h-16a.5.5 0 0 1-.5-.5z"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinejoin="round"
-      />
-      <path d="M3.5 11.5h17M10 11.5h4v3h-4z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
-    </svg>
-  )
-}
 
-function TrophyIcon() {
-  return (
-    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M7 4h10v5a5 5 0 0 1-10 0zm0 1.5H4.5V8A3.5 3.5 0 0 0 7 11.3m10-5.8h2.5V8a3.5 3.5 0 0 1-2.5 3.3M12 14v3m-3.5 3h7"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  )
-}
 
 function LockIcon() {
   return (
@@ -131,11 +94,37 @@ function UpIcon() {
   )
 }
 
+function TutorialIcon() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H5.5A1.5 1.5 0 0 1 4 15.5v-10Z"
+        fill="currentColor"
+      />
+      <path
+        d="M20 5.5A1.5 1.5 0 0 0 18.5 4H14a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h4.5a1.5 1.5 0 0 0 1.5-1.5v-10Z"
+        fill="currentColor"
+        opacity="0.75"
+      />
+    </svg>
+  )
+}
+
+function PhoneIcon() {
+  return (
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M6.6 3.5h2.2l1.5 3.7-1.9 1.4a11 11 0 0 0 5 5l1.4-1.9 3.7 1.5v2.2c0 1-.8 1.9-1.9 1.8A14.5 14.5 0 0 1 4.8 5.4 1.8 1.8 0 0 1 6.6 3.5Z"
+        fill="currentColor"
+      />
+    </svg>
+  )
+}
+
 const glyphs: Record<NodeKind, () => React.ReactElement> = {
+  tutorial: TutorialIcon,
   lesson: StarIcon,
-  practice: DumbbellIcon,
-  chest: ChestIcon,
-  trophy: TrophyIcon,
+  call: PhoneIcon,
 }
 
 /* ---------------- path ---------------- */
@@ -144,10 +133,9 @@ const glyphs: Record<NodeKind, () => React.ReactElement> = {
 const sway = [0, -46, -80, -46, 0, 46, 80, 46]
 
 const bubbleFor: Record<NodeKind, string> = {
+  tutorial: 'START HERE',
   lesson: 'START',
-  practice: 'PRACTICE',
-  chest: 'OPEN',
-  trophy: 'START TEST',
+  call: 'CALL RENALD',
 }
 
 function Ring({ value }: { value: number }) {
@@ -192,7 +180,6 @@ type NodeProps = {
   open: boolean
   onOpen: (id: string | null) => void
   onStart: () => void
-  onCollect: () => void
 }
 
 function Node({
@@ -205,14 +192,9 @@ function Node({
   open,
   onOpen,
   onStart,
-  onCollect,
 }: NodeProps) {
   const Glyph = glyphs[node.kind]
   const click = () => {
-    if (state === 'active' && node.kind === 'chest') {
-      onCollect()
-      return
-    }
     if (state === 'active') {
       onStart()
       return
@@ -240,7 +222,7 @@ function Node({
         aria-expanded={state === 'active' ? undefined : open}
         aria-label={`${unit.title} — ${node.label}${state === 'locked' ? ' (locked)' : ''}`}
       >
-        {state === 'active' && node.kind !== 'chest' && <Ring value={progress} />}
+        {state === 'active' && <Ring value={progress} />}
         <Glyph />
       </button>
 
@@ -363,12 +345,11 @@ function Rail({ onNavigate }: { onNavigate: (to: string) => void }) {
 /* ---------------- page ---------------- */
 
 export function LearningPath({ onNavigate }: { onNavigate: (to: string) => void }) {
-  // a collected chest moves the path on, so the nodes keep their own state here
-  const [over, setOver] = useState<Record<string, NodeState>>({})
+  // a stop can be jumped to, so the nodes keep their own state here
+  const [over] = useState<Record<string, NodeState>>({})
   const [open, setOpen] = useState<string | null>(null)
   const [current, setCurrent] = useState(units[0].id)
   const [away, setAway] = useState(false)
-  const [toast, setToast] = useState('')
   const timer = useRef(0)
 
   const stateOf = useCallback((node: PathNode) => over[node.id] ?? node.state, [over])
@@ -431,14 +412,6 @@ export function LearningPath({ onNavigate }: { onNavigate: (to: string) => void 
 
   useEffect(() => () => window.clearTimeout(timer.current), [])
 
-  const collect = (unit: Unit, index: number) => {
-    const node = unit.nodes[index]
-    const next = unit.nodes[index + 1]
-    setOver((prev) => ({ ...prev, [node.id]: 'done', ...(next ? { [next.id]: 'active' } : {}) }))
-    setToast('Chest opened — +15 gems!')
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setToast(''), 2400)
-  }
 
   const scrollToActive = () => {
     const el = activeId && document.getElementById(`node-${activeId}`)
@@ -498,8 +471,7 @@ export function LearningPath({ onNavigate }: { onNavigate: (to: string) => void 
                       progress={unit.progress}
                       open={open === node.id}
                       onOpen={setOpen}
-                      onStart={() => onNavigate('/lesson-quiz')}
-                      onCollect={() => collect(unit, n)}
+                      onStart={() => onNavigate(destinationOf(unit, node))}
                     />
                   )
                 })}
@@ -527,11 +499,6 @@ export function LearningPath({ onNavigate }: { onNavigate: (to: string) => void 
 
       <Rail onNavigate={onNavigate} />
 
-      {toast && (
-        <p className="path__toast" role="status">
-          {toast}
-        </p>
-      )}
     </div>
   )
 }

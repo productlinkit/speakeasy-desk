@@ -28,6 +28,8 @@ export type Scenario = {
   turns: Turn[]
   /** Renald's last line, after the final turn */
   closing: string
+  /** the unit a review scene belongs to; plain scenes have none */
+  unit?: string
   /** what the report says when every turn was taken */
   done: string
   /** written, not measured: the report says so */
@@ -149,8 +151,40 @@ export const scenarios: Scenario[] = [
   },
 ]
 
+/**
+ * The scenes a unit ends on.
+ *
+ * These are not offered on the briefing — a review belongs to the unit that
+ * earned it, and the map is what opens it. One is written out as a sample,
+ * for "Rescue the Barn!"; the others borrow it until their own are written.
+ */
+export const reviews: Scenario[] = [
+  {
+    id: 'review-barn',
+    icon: '🌊',
+    title: 'Review: Rescue the Barn!',
+    task: 'Tell Renald what happened at the barn, in the past tense.',
+    band: 'intermediate',
+    /** the unit the review belongs to, printed on the briefing */
+    unit: 'Rescue the Barn!',
+    words: ['the flood', 'we moved', 'the barn', 'safe'],
+    turns: [
+      { renald: 'I heard there was a storm at your farm. What happened?', say: 'The flood came and the barn was in danger.' },
+      { renald: 'That sounds frightening. What did you do first?', say: 'We moved the animals to the hill.' },
+      { renald: 'All of them?', say: 'Yes, we moved every animal before dark.' },
+      { renald: 'And the barn itself?', say: 'The water stopped and the barn was safe.' },
+      { renald: 'Well done. What would you do differently next time?', say: 'We would move the animals earlier.' },
+    ],
+    closing: 'That is the whole story, and all of it in the past tense. Nicely done.',
+    done: 'You told the whole story in the past tense',
+    sounds: ['"moved" — the ed is a soft d, not "mov-ed"', '"flood" — rhymes with blood, not food'],
+    next: 'Tell the same story again without the suggested lines.',
+  },
+]
+
+/** a scene by id: the six on offer, and the reviews the map opens */
 export function scenarioById(id: string): Scenario | undefined {
-  return scenarios.find((s) => s.id === id)
+  return scenarios.find((s) => s.id === id) ?? reviews.find((s) => s.id === id)
 }
 
 /** "Intermediate 3" is a level name; the scenes are sorted by the word in front */

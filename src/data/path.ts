@@ -3,7 +3,7 @@
 import { doneCourses, level, ongoingCourses, type Course } from './learning'
 
 export type Tone = 'blue' | 'violet' | 'purple' | 'navy'
-export type NodeKind = 'lesson' | 'practice' | 'chest' | 'trophy'
+export type NodeKind = 'tutorial' | 'lesson' | 'call'
 export type NodeState = 'done' | 'active' | 'locked'
 
 export type PathNode = {
@@ -16,6 +16,8 @@ export type PathNode = {
 
 export type Unit = {
   id: string
+  /** the scene the review call at the end of the unit runs */
+  review: string
   /** the number printed in the unit bar */
   index: number
   title: string
@@ -28,15 +30,19 @@ export type Unit = {
 
 const tones: Tone[] = ['blue', 'violet', 'purple', 'navy']
 
-/** every unit walks the same seven stops, like the app's lesson plan */
+/**
+ * Every unit walks the same seven stops: a tutorial that says what the unit
+ * is about, five rounds of questions, and a call with Renald at the end where
+ * what was learnt has to come out of the learner's own mouth.
+ */
 const shape: { kind: NodeKind; label: string }[] = [
-  { kind: 'lesson', label: 'Lesson 1' },
-  { kind: 'lesson', label: 'Lesson 2' },
-  { kind: 'practice', label: 'Practice' },
-  { kind: 'chest', label: 'Reward chest' },
-  { kind: 'lesson', label: 'Lesson 3' },
-  { kind: 'lesson', label: 'Lesson 4' },
-  { kind: 'trophy', label: 'Unit test' },
+  { kind: 'tutorial', label: 'Tutorial' },
+  { kind: 'lesson', label: 'Round 1' },
+  { kind: 'lesson', label: 'Round 2' },
+  { kind: 'lesson', label: 'Round 3' },
+  { kind: 'lesson', label: 'Round 4' },
+  { kind: 'lesson', label: 'Round 5' },
+  { kind: 'call', label: 'Review call' },
 ]
 
 /** the three most recent finished courses, then everything still in progress */
@@ -48,6 +54,15 @@ function slug(title: string) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
+}
+
+/**
+ * Which review scene a unit ends on. One is written for "Rescue the Barn!" as
+ * a sample; every other unit borrows it until its own is written, rather than
+ * ending on a call that does not exist.
+ */
+function reviewFor(_id: string) {
+  return 'review-barn'
 }
 
 function build(): Unit[] {
@@ -62,6 +77,7 @@ function build(): Unit[] {
 
     return {
       id,
+      review: reviewFor(id),
       index: doneCourses.length - recent + i + 1,
       title: course.title,
       blurb: course.description,
@@ -85,3 +101,10 @@ export const activeUnit = units.find((unit) => unit.nodes.some((node) => node.st
 
 /** "Intermediate 3" — printed above the unit title, like the section label in the app */
 export const section = level.name
+
+/** where a stop leads depends on what kind of stop it is */
+export function destinationOf(unit: Unit, node: PathNode) {
+  if (node.kind === 'tutorial') return `/tutorial?u=${unit.id}`
+  if (node.kind === 'call') return `/ai-tutor/call?s=${unit.review}`
+  return '/lesson-quiz'
+}
